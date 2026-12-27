@@ -99,7 +99,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
                 @Override public void onPrepared(MediaPlayer mp) {
                     boolean hasAudio = false;
                     android.media.MediaPlayer.TrackInfo[] tracks = mp.getTrackInfo();
-                    if (tracks != null) for (android.media.MediaPlayer.TrackInfo track : tracks) if (track != null && track.getTrackType() == android.media.MediaPlayer.TRACK_TYPE_AUDIO) hasAudio = true;
+                    if (tracks != null) for (android.media.MediaPlayer.TrackInfo track : tracks) if (track != null && track.getTrackType() == android.media.MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO) hasAudio = true;
                     if (!hasAudio) { next(); return; }
                     mp.start();
                 }
