@@ -48,9 +48,15 @@ public class MainActivity extends Activity {
                 return false;
             }
         });
-        player.setOnTouchListener((v, e) -> { gestures.onTouchEvent(e); return true; });
-        player.setOnErrorListener((mp, what, extra) -> { Toast.makeText(MainActivity.this, "Не удалось воспроизвести видео", Toast.LENGTH_SHORT).show(); return true; });
-        player.setOnCompletionListener(mp -> next());
+        player.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent e) { gestures.onTouchEvent(e); return true; }
+        });
+        player.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
+            @Override public boolean onError(android.media.MediaPlayer mp, int what, int extra) { Toast.makeText(MainActivity.this, "Не удалось воспроизвести видео", Toast.LENGTH_SHORT).show(); return true; }
+        });
+        player.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {
+            @Override public void onCompletion(android.media.MediaPlayer mp) { next(); }
+        });
         if (hasPermission()) loadGallery(); else requestPermissions(new String[]{permission()}, ASK);
     }
 
