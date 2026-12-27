@@ -50,12 +50,14 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
             }
         });
         view.setOnTouchListener(new View.OnTouchListener() {
-            private float downY; private long downTime;
+            private float downX; private float downY;
             @Override public boolean onTouch(View v, MotionEvent e) {
-                if (e.getAction() == MotionEvent.ACTION_DOWN) { downY = e.getY(); downTime = System.currentTimeMillis(); return true; }
+                if (e.getAction() == MotionEvent.ACTION_DOWN) { downX = e.getX(); downY = e.getY(); return true; }
                 if (e.getAction() == MotionEvent.ACTION_UP) {
                     float dy = e.getY() - downY;
-                    if (Math.abs(dy) > 100) { if (dy < 0) next(); else previous(); }
+                    float dx = e.getX() - downX;
+                    if (Math.abs(dx) > 100 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) next(); else previous(); }
+                    else if (Math.abs(dy) > 100) { if (dy < 0) next(); else previous(); }
                     return true;
                 }
                 return true;
