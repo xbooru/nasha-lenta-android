@@ -32,6 +32,8 @@ public class MainActivity extends Activity {
         }
         player = new VideoView(this);
         player.setBackgroundColor(0xff000000);
+        player.setZOrderOnTop(true);
+        player.getHolder().setFormat(android.graphics.PixelFormat.TRANSLUCENT);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xff000000);
         root.addView(player, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
