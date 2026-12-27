@@ -49,7 +49,20 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
             }
         });
         view.setOnTouchListener(new View.OnTouchListener() {
-            @Override public boolean onTouch(View v, MotionEvent e) { gestures.onTouchEvent(e); return true; }
+            private float downY; private long downTime;
+            @Override public boolean onTouch(View v, MotionEvent e) {
+                if (e.getAction() == MotionEvent.ACTION_DOWN) { downY = e.getY(); downTime = System.currentTimeMillis(); return true; }
+                if (e.getAction() == MotionEvent.ACTION_UP) {
+                    float dy = e.getY() - downY;
+                    if (Math.abs(dy) > 100) { if (dy < 0) next(); else previous(); }
+                    else if (System.currentTimeMillis() - downTime < 500) {
+                        paused = !paused;
+                        if (player != null) { if (paused) player.pause(); else player.start(); }
+                    }
+                    return true;
+                }
+                return true;
+            }
         });
         setContentView(view);
         if (hasPermission()) loadGallery(); else requestPermissions(new String[]{permission()}, ASK);
