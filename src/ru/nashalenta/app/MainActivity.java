@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ContentUris;
 import android.content.pm.PackageManager;
 import android.graphics.SurfaceTexture;
+import android.graphics.Matrix;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
@@ -83,7 +84,7 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
         if (ready) play();
     }
     @Override public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h) { surface = new Surface(st); ready = true; if (!videos.isEmpty()) play(); }
-    @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) {}
+    @Override public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) { updateTransform(); }
     @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture st) { releasePlayer(); if (surface != null) { surface.release(); surface = null; } ready = false; return true; }
     @Override public void onSurfaceTextureUpdated(SurfaceTexture st) {}
     private void releasePlayer() { if (player != null) { try { player.release(); } catch (Exception e) {} player = null; } }
@@ -95,6 +96,9 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
             player.setSurface(surface);
             player.setDataSource(this, videos.get(index));
             player.setVolume(1f, 1f);
+            player.setOnVideoSizeChangedListener(new MediaPlayer.OnVideoSizeChangedListener() {
+                @Override public void onVideoSizeChanged(MediaPlayer mp, int width, int height) { updateTransform(); }
+            });
             player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() { @Override public void onPrepared(MediaPlayer mp) { mp.start(); } });
             player.setOnErrorListener(new MediaPlayer.OnErrorListener() { @Override public boolean onError(MediaPlayer mp, int what, int extra) { Toast.makeText(MainActivity.this, "Не удалось воспроизвести видео", Toast.LENGTH_SHORT).show(); return true; } });
             player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { @Override public void onCompletion(MediaPlayer mp) { next(); } });
@@ -103,6 +107,16 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
     }
     private void next() { if (videos.isEmpty()) return; index = (index + 1) % videos.size(); play(); }
     private void previous() { if (videos.isEmpty()) return; index = (index - 1 + videos.size()) % videos.size(); play(); }
+    private void updateTransform() {
+        if (view == null || player == null || player.getVideoWidth() == 0 || player.getVideoHeight() == 0) return;
+        float vw = player.getVideoWidth(), vh = player.getVideoHeight();
+        float tw = view.getWidth(), th = view.getHeight();
+        if (tw == 0 || th == 0) return;
+        float sx = tw / vw, sy = th / vh, scale = Math.max(sx, sy);
+        Matrix m = new Matrix();
+        m.setScale(scale / sx, scale / sy, tw / 2f, th / 2f);
+        view.setTransform(m);
+    }
     @Override protected void onPause() { super.onPause(); if (player != null && player.isPlaying()) player.pause(); }
     @Override protected void onResume() { super.onResume(); if (player != null && !paused) { try { player.start(); } catch (Exception e) {} } }
     @Override protected void onDestroy() { super.onDestroy(); releasePlayer(); if (surface != null) surface.release(); }
