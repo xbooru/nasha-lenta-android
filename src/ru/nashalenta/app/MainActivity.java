@@ -56,10 +56,6 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
                 if (e.getAction() == MotionEvent.ACTION_UP) {
                     float dy = e.getY() - downY;
                     if (Math.abs(dy) > 100) { if (dy < 0) next(); else previous(); }
-                    else if (System.currentTimeMillis() - downTime < 500) {
-                        paused = !paused;
-                        if (player != null) { if (paused) player.pause(); else player.start(); }
-                    }
                     return true;
                 }
                 return true;
@@ -99,7 +95,15 @@ public class MainActivity extends Activity implements TextureView.SurfaceTexture
             player.setOnVideoSizeChangedListener(new MediaPlayer.OnVideoSizeChangedListener() {
                 @Override public void onVideoSizeChanged(MediaPlayer mp, int width, int height) { updateTransform(); }
             });
-            player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() { @Override public void onPrepared(MediaPlayer mp) { mp.start(); } });
+            player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override public void onPrepared(MediaPlayer mp) {
+                    boolean hasAudio = false;
+                    android.media.MediaPlayer.TrackInfo[] tracks = mp.getTrackInfo();
+                    if (tracks != null) for (android.media.MediaPlayer.TrackInfo track : tracks) if (track != null && track.getTrackType() == android.media.MediaPlayer.TRACK_TYPE_AUDIO) hasAudio = true;
+                    if (!hasAudio) { next(); return; }
+                    mp.start();
+                }
+            });
             player.setOnErrorListener(new MediaPlayer.OnErrorListener() { @Override public boolean onError(MediaPlayer mp, int what, int extra) { Toast.makeText(MainActivity.this, "Не удалось воспроизвести видео", Toast.LENGTH_SHORT).show(); return true; } });
             player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() { @Override public void onCompletion(MediaPlayer mp) { next(); } });
             player.prepareAsync();
